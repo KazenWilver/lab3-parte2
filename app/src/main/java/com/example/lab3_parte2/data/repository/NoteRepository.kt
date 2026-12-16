@@ -19,4 +19,13 @@ class NoteRepository {
     fun deleteNote(noteId: String) {
         _notes.update { currentNotes -> currentNotes.filter { it.id != noteId } }
     }
+
+    companion object {
+        /**
+         * Um só repositório para toda a aplicação.
+         * O ViewModel é destruído quando se sai do ecrã de notas, mas este objeto não,
+         * por isso as notas continuam lá quando se volta.
+         */
+        val shared = NoteRepository()
+    }
 }

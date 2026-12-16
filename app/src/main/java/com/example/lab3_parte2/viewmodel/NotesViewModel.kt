@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.stateIn
  * Sobrevive a rotações de ecrã, por isso o texto escrito não se perde.
  */
 class NotesViewModel(
-    private val repository: NoteRepository = NoteRepository()
+    private val repository: NoteRepository = NoteRepository.shared
 ) : ViewModel() {
 
     val notes: StateFlow<List<Note>> = repository.notes
