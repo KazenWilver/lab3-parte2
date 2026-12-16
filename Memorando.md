@@ -235,6 +235,6 @@ O **Menu** é o destino inicial e dá acesso aos três exercícios. Em **Gestão
 
 ## 5. Repositório GitHub
 
-_Link do repositório:_ https://github.com/_utilizador_/_repositorio_
+_Link do repositório:_ https://github.com/KazenWilver/lab3-parte2
 
 Convite de colaborador enviado ao utilizador **joaojdacosta**.
