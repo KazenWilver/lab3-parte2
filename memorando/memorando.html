@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Memorando – Laboratório 3, Parte 2</title>
+<style>
+  @page { size: A4; margin: 2.3cm 2.4cm 2.3cm 2.4cm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #000; margin: 0; }
+  h1.title { font-weight: normal; font-size: 26pt; margin: 0 0 2pt; }
+  .subtitle { font-style: italic; font-size: 15pt; color: #666; margin: 0 0 22pt; }
+  .meta p { margin: 0; }
+  .meta { margin-bottom: 26pt; }
+  .meta .gap { height: 10pt; }
+  h2 { font-weight: normal; font-size: 19pt; margin: 22pt 0 8pt; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 6pt; }
+  p { margin: 0 0 7pt; text-align: justify; }
+  ul { margin: 0 0 7pt; padding-left: 18pt; }
+  li { margin-bottom: 2pt; }
+  code { font-family: "Courier New", Courier, monospace; font-size: 9pt; }
+  pre { font-family: "Courier New", Courier, monospace; font-size: 8pt; line-height: 1.3;
+        background: #f6f6f6; border-left: 2pt solid #bbb; padding: 6pt 8pt; margin: 4pt 0 8pt;
+        white-space: pre-wrap; break-inside: avoid; }
+  figure { margin: 8pt 0 10pt; text-align: center; break-inside: avoid; }
+  figcaption, .caption { font-size: 9pt; font-style: italic; color: #333; margin-top: 4pt; text-align: center; }
+  .row { display: flex; justify-content: center; gap: 18pt; break-inside: avoid; margin: 8pt 0 10pt; }
+  .row figure { margin: 0; }
+  img.phone { width: 4.3cm; border: 1px solid #ccc; }
+  img.wide { width: 15.5cm; border: 1px solid #ccc; }
+  img.report { width: 13cm; border: 1px solid #ccc; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin: 4pt 0 2pt; break-inside: avoid; }
+  th, td { border: 1px solid #999; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  .tablewrap { break-inside: avoid; margin-bottom: 10pt; }
+  svg text { font-family: Arial, Helvetica, sans-serif; }
+  a { color: #1a55a8; }
+  .refs li { margin-bottom: 4pt; }
+</style>
+</head>
+<body>
+
+<h1 class="title">Memorando</h1>
+<p class="subtitle">Aplicações Móveis, 2026/2027</p>
+
+<div class="meta">
+  <p><b>De:</b> Willfredy Vieira Dias</p>
+  <p><b>Nº de Matrícula:</b> 20200204</p>
+  <div class="gap"></div>
+  <p><b>Assunto:</b> Laboratório 3 – Parte 2: Jetpack Compose, Navegação &amp; MVVM</p>
+  <p><b>Data:</b> 16/12/2026</p>
+</div>
+
+<h2>1. Introdução</h2>
+<p>Este laboratório teve como objetivo explorar o desenvolvimento Android moderno com <b>Jetpack Compose</b> (interface declarativa), <b>Navigation Compose</b> (fluxo entre ecrãs) e a arquitetura <b>MVVM</b> (separação entre dados, lógica de interface e apresentação).</p>
+<p>Os três exercícios foram reunidos numa única aplicação (<code>Lab3-Parte2</code>). O primeiro ecrã é um menu com um atalho para cada exercício:</p>
+<ul>
+  <li><b>Exercício 1 – Calculadora:</b> estado local com <code>remember</code> e <code>mutableStateOf</code>.</li>
+  <li><b>Exercício 2 – Gestão de Tarefas:</b> navegação entre lista, detalhe e definições, com passagem de argumentos.</li>
+  <li><b>Exercício 3 – Notas:</b> aplicação MVVM com <code>ViewModel</code>, repositório e <code>StateFlow</code>.</li>
+</ul>
+<p><b>Restrições e observações:</b></p>
+<ul>
+  <li>Ambiente: Android Studio, Kotlin, AGP 9.2.1, Gradle 9.4.1, <code>minSdk 24</code>, <code>targetSdk 36</code>; testes num emulador Pixel 7 (Android 17).</li>
+  <li>Foi necessário subir o <code>compileSdk</code> para <b>37</b>: as versões atuais de <code>core-ktx</code> (1.19.1) e <code>lifecycle</code> (2.11.1) exigem compilar com a API 37.</li>
+  <li>As dependências <code>navigation-fragment</code> e <code>navigation-ui</code> sugeridas no enunciado não foram adicionadas, porque só servem para Views/Fragments e a aplicação usa apenas Compose.</li>
+  <li>Os dados (tarefas e notas) ficam em memória; ao fechar a aplicação perdem-se.</li>
+</ul>
+
+<h2>2. Experiências Realizadas</h2>
+
+<h3>2.1. Configuração do projeto e build</h3>
+<p>O projeto foi criado com o modelo <b>Empty Compose Activity</b> (Figura 1). As dependências foram declaradas no catálogo de versões (<code>gradle/libs.versions.toml</code>) e usadas em <code>app/build.gradle.kts</code>:</p>
+<pre>// Exercício 2 - Navegação
+implementation(libs.androidx.navigation.compose)              // 2.9.8
+implementation(libs.androidx.compose.material.icons.extended)
+
+// Exercício 3 - MVVM (ViewModel no Compose)
+implementation(libs.androidx.lifecycle.viewmodel.compose)     // 2.11.1
+implementation(libs.androidx.lifecycle.runtime.compose)       // 2.11.1</pre>
+<p>O build e os testes foram executados pela linha de comandos (o Android Studio usa o mesmo Gradle):</p>
+<pre>$ ./gradlew :app:testDebugUnitTest :app:assembleDebug
+&gt; Task :app:testDebugUnitTest
+&gt; Task :app:assembleDebug
+BUILD SUCCESSFUL in 23s
+42 actionable tasks: 42 executed</pre>
+<p>O APK gerado (<code>app/build/outputs/apk/debug/app-debug.apk</code>) foi instalado e aberto no emulador com <code>adb install -r</code> e <code>adb shell am start</code>.</p>
+
+<figure>
+  <img class="wide" src="../capturas/01-android-studio.jpg" alt="Projeto no Android Studio">
+  <figcaption>Figura 1 – Projeto no Android Studio: estrutura de pacotes e <code>MainActivity</code>, que arranca o tema e a navegação.</figcaption>
+</figure>
+
+<h3>2.2. Exercício 1 – Calculadora com Jetpack Compose</h3>
+<p>O ecrã <code>CalculatorScreen</code> tem dois <code>TextField</code> (Valor A e Valor B), quatro botões (+, −, ×, ÷) e um <code>Text</code> com o resultado. O estado é guardado com <code>remember { mutableStateOf(...) }</code>:</p>
+<pre>var valueA by remember { mutableStateOf("") }
+var valueB by remember { mutableStateOf("") }
+var selectedOperation by remember { mutableStateOf&lt;Operation?&gt;(null) }
+var result by remember { mutableStateOf("") }</pre>
+<p><code>mutableStateOf</code> cria um valor observável: quando muda, o Compose <b>recompõe</b> apenas os composables que o leem. <code>remember</code> guarda esse valor entre recomposições (sem ele, o estado voltaria ao início a cada redesenho). O botão da operação escolhida fica destacado.</p>
+<p>A lógica de cálculo foi separada da interface no objeto <code>Calculator</code>, o que permite testá-la sem ecrã. A validação trata entrada vazia ou inválida, divisão por zero, vírgula ou ponto como separador decimal, e mostra resultados inteiros sem casas decimais (<code>48</code> em vez de <code>48.0</code>).</p>
+<pre>fun calculate(firstInput: String, secondInput: String, operation: Operation): String {
+    val firstNumber = parseNumber(firstInput)
+    val secondNumber = parseNumber(secondInput)
+    if (firstNumber == null || secondNumber == null) {
+        return INVALID_INPUT_MESSAGE
+    }
+    if (operation == Operation.DIVIDE &amp;&amp; secondNumber == 0.0) {
+        return DIVISION_BY_ZERO_MESSAGE
+    }
+    val result = when (operation) {
+        Operation.ADD -&gt; firstNumber + secondNumber
+        Operation.SUBTRACT -&gt; firstNumber - secondNumber
+        Operation.MULTIPLY -&gt; firstNumber * secondNumber
+        Operation.DIVIDE -&gt; firstNumber / secondNumber
+    }
+    return formatNumber(result)
+}</pre>
+
+<div class="row">
+  <figure>
+    <img class="phone" src="../capturas/02-calculadora-multiplicacao.png" alt="Calculadora">
+    <figcaption>Figura 2 – Calculadora: 12 × 4 = 48.</figcaption>
+  </figure>
+  <figure>
+    <img class="phone" src="../capturas/03-calculadora-divisao-zero.png" alt="Divisão por zero">
+    <figcaption>Figura 3 – Validação da divisão por zero.</figcaption>
+  </figure>
+</div>
+
+<h3>2.3. Exercício 2 – Navegação com Jetpack Compose</h3>
+<p>As rotas foram definidas no ficheiro <code>Navigation.kt</code> com uma <code>sealed class</code>, o que garante que só existem as rotas declaradas:</p>
+<pre>sealed class Screen(val route: String) {
+    data object Menu : Screen("menu")
+    data object Calculator : Screen("calculator")
+    data object Home : Screen("home")
+    data object Detail : Screen("detail/{itemId}") {
+        fun createRoute(taskId: Int) = "detail/$taskId"
+    }
+    data object Settings : Screen("settings")
+    data object Notes : Screen("notes")
+}</pre>
+<p>O <code>NavHost</code> (função <code>AppNavigation</code>) liga cada rota ao seu ecrã. O id da tarefa é passado na própria rota e lido como <code>NavType.IntType</code>:</p>
+<pre>composable(
+    route = Screen.Detail.route,
+    arguments = listOf(navArgument("itemId") { type = NavType.IntType })
+) { backStackEntry -&gt;
+    val taskId = backStackEntry.arguments?.getInt("itemId") ?: -1
+    DetailScreen(taskId = taskId, onBackClick = goBack)
+}</pre>
+<ul>
+  <li><b>Ecrã inicial (<code>HomeScreen</code>):</b> mensagem de boas-vindas, título "Gestão de Tarefas", lista de 6 tarefas (id, título e descrição) e botão de definições na barra superior.</li>
+  <li><b>Detalhe (<code>DetailScreen</code>):</b> mostra o id recebido pela navegação e os dados completos da tarefa, com botão "Voltar" (<code>popBackStack()</code>).</li>
+  <li><b>Definições (<code>SettingsScreen</code>):</b> dois interruptores (<i>Tema escuro</i>, <i>Notificações</i>) e botões de opção para o <i>Idioma</i>, guardados com <code>rememberSaveable</code> (sobrevivem à rotação do ecrã). "Guardar definições" mostra um <code>Toast</code> e volta à lista com <code>popUpTo(Home) { inclusive = true }</code>, para que as Definições saiam da pilha.</li>
+</ul>
+<p>Os ecrãs não conhecem o <code>NavController</code>: recebem apenas <i>callbacks</i> (<code>onTaskClick</code>, <code>onBackClick</code>, …). Assim ficam independentes da navegação e podem ser vistos no <i>Preview</i>. O botão de retrocesso do sistema é tratado pelo <code>NavHost</code>, que remove o destino atual da pilha.</p>
+<p><b>Testes realizados no emulador:</b> abrir tarefas diferentes e confirmar o id mostrado (Figura 6); voltar pela seta, pelo botão "Voltar" e pelo botão do sistema; guardar as definições e confirmar que o retrocesso seguinte leva ao menu, e não de volta às Definições.</p>
+
+<div class="row">
+  <figure>
+    <img class="phone" src="../capturas/04-menu.png" alt="Menu">
+    <figcaption>Figura 4 – Menu inicial.</figcaption>
+  </figure>
+  <figure>
+    <img class="phone" src="../capturas/05-lista-tarefas.png" alt="Lista de tarefas">
+    <figcaption>Figura 5 – Lista de tarefas.</figcaption>
+  </figure>
+  <figure>
+    <img class="phone" src="../capturas/06-detalhe-tarefa-3.png" alt="Detalhe da tarefa">
+    <figcaption>Figura 6 – Detalhe com o ID recebido (3).</figcaption>
+  </figure>
+</div>
+
+<h3>2.4. Exercício 3 – Aplicação de Notas com MVVM</h3>
+<div class="tablewrap">
+<table>
+  <tr><th>Camada</th><th>Ficheiro</th><th>Responsabilidade</th></tr>
+  <tr><td>Model</td><td><code>data/model/Note.kt</code></td><td>Dados de uma nota (id, título, conteúdo, data).</td></tr>
+  <tr><td>Model</td><td><code>data/repository/NoteRepository.kt</code></td><td>Guarda a lista num <code>MutableStateFlow</code> e expõe <code>addNote</code> e <code>deleteNote</code>.</td></tr>
+  <tr><td>ViewModel</td><td><code>viewmodel/NotesViewModel.kt</code></td><td>Guarda o texto escrito, valida e cria notas, expõe o estado como <code>StateFlow</code>.</td></tr>
+  <tr><td>View</td><td><code>ui/screens/NotesScreen.kt</code>, <code>ui/components/NoteInput.kt</code>, <code>NoteItem.kt</code></td><td>Desenha o estado e envia as ações do utilizador ao ViewModel.</td></tr>
+</table>
+<p class="caption">Tabela 1 – Camadas MVVM da aplicação de notas.</p>
+</div>
+<p>A View observa o ViewModel com <code>collectAsStateWithLifecycle()</code>, que só recolhe o fluxo enquanto o ecrã está visível:</p>
+<pre>val notes by viewModel.notes.collectAsStateWithLifecycle()
+val noteTitle by viewModel.noteTitle.collectAsStateWithLifecycle()
+val noteContent by viewModel.noteContent.collectAsStateWithLifecycle()</pre>
+<p>O fluxo de dados é <b>unidirecional</b>: o utilizador escreve → a View chama <code>viewModel.updateNoteTitle(...)</code> → o ViewModel atualiza o <code>StateFlow</code> → a View recompõe-se com o novo valor. Ao guardar, o ViewModel ignora notas vazias, adiciona a nota ao repositório e limpa os campos:</p>
+<pre>fun saveNote() {
+    val title = _noteTitle.value
+    val content = _noteContent.value
+    if (title.isBlank() &amp;&amp; content.isBlank()) return
+
+    repository.addNote(Note(title = title, content = content))
+    clearInputFields()
+}</pre>
+<p>Como o <code>ViewModel</code> sobrevive a mudanças de configuração (por exemplo, rodar o ecrã), o texto e as notas não se perdem. No emulador foram adicionadas três notas e apagada uma (Figura 8).</p>
+
+<div class="row">
+  <figure>
+    <img class="phone" src="../capturas/07-definicoes.png" alt="Definições">
+    <figcaption>Figura 7 – Ecrã de definições (Ex. 2).</figcaption>
+  </figure>
+  <figure>
+    <img class="phone" src="../capturas/08-notas.png" alt="Notas">
+    <figcaption>Figura 8 – Notas: três adicionadas, uma apagada.</figcaption>
+  </figure>
+</div>
+
+<h3>2.5. Testes unitários</h3>
+<p>Foram criados testes JUnit para a lógica sem interface: <code>CalculatorTest</code> (as quatro operações, decimais com vírgula, divisão por zero e entrada vazia) e <code>NoteRepositoryTest</code> (adicionar e apagar notas). Os 8 testes passam (Figura 9).</p>
+<figure>
+  <img class="report" src="../capturas/09-testes-unitarios.png" alt="Relatório de testes">
+  <figcaption>Figura 9 – Relatório do Gradle: 8 testes, 0 falhas.</figcaption>
+</figure>
+
+<h2>3. Desafios</h2>
+<p>A aplicação foi organizada por responsabilidades, seguindo a estrutura proposta no enunciado:</p>
+<pre>com.example.lab3_parte2/
+├── MainActivity.kt          ← arranca o tema e a navegação
+├── navigation/
+│   └── Navigation.kt        ← sealed class Screen + NavHost
+├── data/
+│   ├── model/               ← Note, Task, Operation, Calculator
+│   └── repository/          ← NoteRepository, TaskRepository
+├── viewmodel/
+│   └── NotesViewModel.kt
+└── ui/
+    ├── components/          ← BackTopAppBar, TaskItem, NoteItem, NoteInput
+    ├── screens/             ← Menu, Calculator, Home, Detail, Settings, Notes
+    └── theme/</pre>
+
+<h3>3.1. Desenho da interface móvel</h3>
+<figure>
+<svg width="15.5cm" viewBox="0 0 640 560" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .phone { fill: #fff; stroke: #333; stroke-width: 1.5; }
+      .bar { fill: #e4e6ef; }
+      .t { font-size: 10px; font-weight: bold; fill: #222; }
+      .s { font-size: 8.5px; fill: #333; }
+      .m { font-size: 8px; fill: #555; }
+      .box { fill: #f1f2f8; stroke: #999; stroke-width: 0.8; }
+      .field { fill: #fff; stroke: #999; stroke-width: 0.8; }
+      .btn { fill: #4d5f8c; }
+      .bt { font-size: 8.5px; fill: #fff; font-weight: bold; }
+      .link { stroke: #333; stroke-width: 1.3; fill: none; marker-end: url(#arrow); }
+      .back { stroke: #333; stroke-width: 1.1; fill: none; stroke-dasharray: 4 3; marker-end: url(#arrow); }
+      .lbl { font-size: 8.5px; fill: #1a55a8; }
+    </style>
+  </defs>
+
+  <!-- Calculadora -->
+  <g transform="translate(10,10)">
+    <rect class="phone" width="150" height="240" rx="14"/>
+    <rect class="bar" x="1" y="1" width="148" height="28" rx="13"/><rect class="bar" x="1" y="16" width="148" height="13"/>
+    <text class="t" x="10" y="20">← Calculadora</text>
+    <rect class="field" x="10" y="42" width="130" height="24" rx="3"/><text class="s" x="16" y="58">Valor A: 12</text>
+    <rect class="field" x="10" y="74" width="130" height="24" rx="3"/><text class="s" x="16" y="90">Valor B: 4</text>
+    <rect class="btn" x="10" y="108" width="28" height="20" rx="10"/><text class="bt" x="20" y="122">+</text>
+    <rect class="btn" x="44" y="108" width="28" height="20" rx="10"/><text class="bt" x="54" y="122">−</text>
+    <rect class="btn" x="78" y="108" width="28" height="20" rx="10" fill="#6e557c"/><text class="bt" x="88" y="122">×</text>
+    <rect class="btn" x="112" y="108" width="28" height="20" rx="10"/><text class="bt" x="122" y="122">÷</text>
+    <text class="s" x="10" y="150" font-weight="bold">Resultado: 48</text>
+  </g>
+
+  <!-- Menu -->
+  <g transform="translate(245,10)">
+    <rect class="phone" width="150" height="240" rx="14"/>
+    <rect class="bar" x="1" y="1" width="148" height="28" rx="13"/><rect class="bar" x="1" y="16" width="148" height="13"/>
+    <text class="t" x="10" y="20">Laboratório 3 - Parte 2</text>
+    <rect class="box" x="10" y="42" width="130" height="36" rx="6"/><text class="s" x="16" y="58" font-weight="bold">Ex. 1 – Calculadora</text><text class="m" x="16" y="70">remember / mutableStateOf</text>
+    <rect class="box" x="10" y="86" width="130" height="36" rx="6"/><text class="s" x="16" y="102" font-weight="bold">Ex. 2 – Gestão de Tarefas</text><text class="m" x="16" y="114">Navegação e argumentos</text>
+    <rect class="box" x="10" y="130" width="130" height="36" rx="6"/><text class="s" x="16" y="146" font-weight="bold">Ex. 3 – Notas</text><text class="m" x="16" y="158">MVVM e StateFlow</text>
+  </g>
+
+  <!-- Notas -->
+  <g transform="translate(480,10)">
+    <rect class="phone" width="150" height="240" rx="14"/>
+    <rect class="bar" x="1" y="1" width="148" height="28" rx="13"/><rect class="bar" x="1" y="16" width="148" height="13"/>
+    <text class="t" x="10" y="20">← Notas</text>
+    <rect class="field" x="10" y="40" width="130" height="22" rx="3"/><text class="m" x="16" y="55">Título</text>
+    <rect class="field" x="10" y="68" width="130" height="40" rx="3"/><text class="m" x="16" y="82">Nota</text>
+    <rect class="btn" x="62" y="116" width="78" height="20" rx="10"/><text class="bt" x="70" y="130">+ Adicionar nota</text>
+    <line x1="10" y1="146" x2="140" y2="146" stroke="#bbb"/>
+    <rect class="box" x="10" y="154" width="130" height="34" rx="5"/><text class="s" x="16" y="168" font-weight="bold">Compras</text><text class="m" x="16" y="180">Pão, leite e fruta · data</text>
+    <rect x="124" y="164" width="9" height="12" rx="1" fill="#666"/>
+    <rect class="box" x="10" y="194" width="130" height="34" rx="5"/><text class="s" x="16" y="208" font-weight="bold">Estudo</text><text class="m" x="16" y="220">Rever MVVM · data</text>
+    <rect x="124" y="204" width="9" height="12" rx="1" fill="#666"/>
+  </g>
+
+  <!-- Detalhe -->
+  <g transform="translate(10,300)">
+    <rect class="phone" width="150" height="240" rx="14"/>
+    <rect class="bar" x="1" y="1" width="148" height="28" rx="13"/><rect class="bar" x="1" y="16" width="148" height="13"/>
+    <text class="t" x="10" y="20">← Detalhes da tarefa</text>
+    <text class="s" x="10" y="50" fill="#1a55a8" font-weight="bold">ID recebido: 3</text>
+    <text class="s" x="10" y="72" font-weight="bold">Aplicar o padrão MVVM</text>
+    <rect x="10" y="82" width="120" height="5" fill="#ccc"/>
+    <rect x="10" y="94" width="100" height="5" fill="#ccc"/>
+    <rect class="btn" x="10" y="114" width="130" height="22" rx="11"/><text class="bt" x="60" y="129">Voltar</text>
+  </g>
+
+  <!-- Tarefas -->
+  <g transform="translate(245,300)">
+    <rect class="phone" width="150" height="240" rx="14"/>
+    <rect class="bar" x="1" y="1" width="148" height="28" rx="13"/><rect class="bar" x="1" y="16" width="148" height="13"/>
+    <text class="t" x="10" y="20">← Gestão de Tarefas</text><text class="t" x="132" y="20">⚙</text>
+    <text class="s" x="10" y="48" font-weight="bold">Bem-vindo!</text>
+    <rect class="box" x="10" y="58" width="130" height="36" rx="6"/><text class="m" x="16" y="72">ID: 1</text><text class="s" x="16" y="85">Estudar Jetpack Compose</text>
+    <rect class="box" x="10" y="100" width="130" height="36" rx="6"/><text class="m" x="16" y="114">ID: 2</text><text class="s" x="16" y="127">Configurar a navegação</text>
+    <rect class="box" x="10" y="142" width="130" height="36" rx="6"/><text class="m" x="16" y="156">ID: 3</text><text class="s" x="16" y="169">Aplicar o padrão MVVM</text>
+    <rect class="box" x="10" y="184" width="130" height="36" rx="6"/><text class="m" x="16" y="198">ID: 4</text><text class="s" x="16" y="211">Testar a aplicação</text>
+  </g>
+
+  <!-- Definições -->
+  <g transform="translate(480,300)">
+    <rect class="phone" width="150" height="240" rx="14"/>
+    <rect class="bar" x="1" y="1" width="148" height="28" rx="13"/><rect class="bar" x="1" y="16" width="148" height="13"/>
+    <text class="t" x="10" y="20">← Definições</text>
+    <text class="s" x="10" y="52">Tema escuro</text><rect x="112" y="43" width="26" height="13" rx="6.5" fill="#4d5f8c"/><circle cx="131" cy="49.5" r="4.5" fill="#fff"/>
+    <text class="s" x="10" y="76">Notificações</text><rect x="112" y="67" width="26" height="13" rx="6.5" fill="#4d5f8c"/><circle cx="131" cy="73.5" r="4.5" fill="#fff"/>
+    <line x1="10" y1="90" x2="140" y2="90" stroke="#bbb"/>
+    <text class="s" x="10" y="108" font-weight="bold">Idioma</text>
+    <circle cx="16" cy="122" r="4.5" fill="none" stroke="#555"/><circle cx="16" cy="122" r="2.2" fill="#4d5f8c"/><text class="s" x="26" y="125">Português</text>
+    <circle cx="16" cy="140" r="4.5" fill="none" stroke="#555"/><text class="s" x="26" y="143">English</text>
+    <circle cx="16" cy="158" r="4.5" fill="none" stroke="#555"/><text class="s" x="26" y="161">Français</text>
+    <rect class="btn" x="10" y="206" width="130" height="22" rx="11"/><text class="bt" x="40" y="221">Guardar definições</text>
+  </g>
+
+  <!-- Ligações -->
+  <path class="link" d="M245,70 L162,70"/>
+  <text class="lbl" x="178" y="64">Ex. 1</text>
+  <path class="link" d="M395,158 L478,158"/>
+  <text class="lbl" x="420" y="152">Ex. 3</text>
+  <path class="link" d="M320,250 L320,298"/>
+  <text class="lbl" x="326" y="279">Ex. 2</text>
+  <path class="link" d="M245,460 L162,460"/>
+  <text class="lbl" x="166" y="452">detail/{itemId}</text>
+  <path class="link" d="M395,316 L478,316"/>
+  <text class="lbl" x="414" y="310">⚙ settings</text>
+  <path class="back" d="M480,520 L397,520"/>
+  <text class="lbl" x="402" y="514">Guardar → lista</text>
+</svg>
+<figcaption>Figura 10 – Wireframe de atividade: ecrãs da aplicação e transições de navegação (setas a cheio: navegar; tracejado: regresso após guardar).</figcaption>
+</figure>
+<p>O <b>Menu</b> é o destino inicial e dá acesso aos três exercícios. Em <b>Gestão de Tarefas</b>, tocar num cartão abre o <b>Detalhe</b> com o id da tarefa na rota (<code>detail/{itemId}</code>); o ícone ⚙ abre as <b>Definições</b>, que ao guardar regressam à lista. Todos os ecrãs secundários têm uma seta "Voltar" na barra superior, e o botão de retrocesso do sistema percorre a pilha de navegação.</p>
+
+<h3>3.2. Detalhes de implementação</h3>
+<ul>
+  <li><b>Arquitetura:</b> MVVM no exercício de notas; nos outros ecrãs o estado é simples e fica no próprio composable (<code>remember</code> / <code>rememberSaveable</code>).</li>
+  <li><b>Estruturas de dados:</b>
+    <ul>
+      <li><code>data class Note(id: String, title: String, content: String, timestamp: Date)</code> – o id é um <code>UUID</code>, usado também como <code>key</code> na <code>LazyColumn</code> para o Compose reconhecer cada item.</li>
+      <li><code>data class Task(id: Int, title: String, description: String, details: String)</code>.</li>
+      <li><code>enum class Operation(symbol)</code> – as quatro operações; os botões são gerados com <code>Operation.entries</code>.</li>
+      <li><code>List&lt;Note&gt;</code> imutável dentro de um <code>MutableStateFlow</code>; cada alteração cria uma lista nova (<code>currentNotes + note</code>), o que faz o Compose detetar a mudança.</li>
+    </ul>
+  </li>
+  <li><b>State hoisting:</b> os componentes (<code>NoteInput</code>, <code>TaskItem</code>, <code>NoteItem</code>) não guardam estado; recebem valores e devolvem eventos por <i>callbacks</i>, o que os torna reutilizáveis e fáceis de pré-visualizar.</li>
+  <li><b>Componente reutilizável:</b> <code>BackTopAppBar</code> evita repetir a barra superior com a seta de voltar em cinco ecrãs.</li>
+  <li><b>Navegação:</b> rotas centralizadas numa <code>sealed class</code>; o argumento <code>itemId</code> é tipado como inteiro.</li>
+  <li><b>Controlo de versões:</b> cada passo (dependências, Exercício 1, 2 e 3, memorando) tem o seu commit no Git.</li>
+</ul>
+
+<h2>4. Referências Bibliográficas</h2>
+<ol class="refs">
+  <li>Android Developers – <i>State and Jetpack Compose</i>. <a href="https://developer.android.com/develop/ui/compose/state">https://developer.android.com/develop/ui/compose/state</a></li>
+  <li>Android Developers – <i>Navigation with Compose</i>. <a href="https://developer.android.com/develop/ui/compose/navigation">https://developer.android.com/develop/ui/compose/navigation</a></li>
+  <li>Android Developers – <i>ViewModel overview</i>. <a href="https://developer.android.com/topic/libraries/architecture/viewmodel">https://developer.android.com/topic/libraries/architecture/viewmodel</a></li>
+  <li>Android Developers – <i>Guide to app architecture</i>. <a href="https://developer.android.com/topic/architecture">https://developer.android.com/topic/architecture</a></li>
+  <li>Kotlin – <i>Asynchronous Flow</i> (StateFlow). <a href="https://kotlinlang.org/docs/flow.html">https://kotlinlang.org/docs/flow.html</a></li>
+  <li>J. J. da Costa – <i>Aplicações Móveis, Laboratório 3 – Parte 2</i>. <a href="https://github.com/joaojdacosta/APLM/tree/main/aplm-lab3">https://github.com/joaojdacosta/APLM/tree/main/aplm-lab3</a></li>
+</ol>
+
+<h2>5. Repositório GitHub</h2>
+<p><a href="https://github.com/KazenWilver/lab3-parte2">https://github.com/KazenWilver/lab3-parte2</a></p>
+<p>Convite de colaborador enviado ao utilizador <b>joaojdacosta</b>.</p>
+
+</body>
+</html>
