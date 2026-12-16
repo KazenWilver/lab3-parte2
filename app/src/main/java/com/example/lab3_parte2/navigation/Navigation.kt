@@ -10,6 +10,7 @@ import com.example.lab3_parte2.ui.screens.CalculatorScreen
 import com.example.lab3_parte2.ui.screens.DetailScreen
 import com.example.lab3_parte2.ui.screens.HomeScreen
 import com.example.lab3_parte2.ui.screens.MenuScreen
+import com.example.lab3_parte2.ui.screens.NotesScreen
 import com.example.lab3_parte2.ui.screens.SettingsScreen
 
 private const val TASK_ID_ARGUMENT = "itemId"
@@ -23,6 +24,7 @@ sealed class Screen(val route: String) {
         fun createRoute(taskId: Int) = "detail/$taskId"
     }
     data object Settings : Screen("settings")
+    data object Notes : Screen("notes")
 }
 
 /** NavHost com todos os destinos e as ligações entre eles. */
@@ -39,7 +41,7 @@ fun AppNavigation() {
             MenuScreen(
                 onCalculatorClick = { navController.navigate(Screen.Calculator.route) },
                 onTasksClick = { navController.navigate(Screen.Home.route) },
-                onNotesClick = { }
+                onNotesClick = { navController.navigate(Screen.Notes.route) }
             )
         }
 
@@ -73,6 +75,10 @@ fun AppNavigation() {
                     }
                 }
             )
+        }
+
+        composable(Screen.Notes.route) {
+            NotesScreen(onBackClick = goBack)
         }
     }
 }
