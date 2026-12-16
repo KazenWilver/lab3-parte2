@@ -71,8 +71,12 @@ A lógica de cálculo foi separada da interface no objeto `Calculator`, o que pe
 - vírgula ou ponto como separador decimal (`1,5` e `1.5`);
 - resultado inteiro mostrado sem casas decimais (`5` em vez de `5.0`).
 
-> **[Figura 2 – Calculadora com uma operação realizada]** _(inserir captura)_
-> **[Figura 3 – Mensagem de divisão por zero]** _(inserir captura)_
+![Figura 2](capturas/02-calculadora-multiplicacao.png)
+
+*Figura 2 – Calculadora: 12 × 4 = 48.*
+![Figura 3](capturas/03-calculadora-divisao-zero.png)
+
+*Figura 3 – Mensagem de divisão por zero.*
 
 ### 2.3. Exercício 2 – Navegação com Jetpack Compose
 
@@ -113,10 +117,18 @@ O botão de retrocesso do sistema é tratado automaticamente pelo `NavHost`, que
 
 **Testes realizados:** abrir tarefas diferentes e confirmar o id mostrado; voltar pela seta, pelo botão "Voltar" e pelo botão do sistema; guardar as definições e confirmar que o retrocesso já não volta às Definições.
 
-> **[Figura 4 – Menu inicial]** _(inserir captura)_
-> **[Figura 5 – Lista de tarefas]** _(inserir captura)_
-> **[Figura 6 – Detalhe da tarefa com o ID recebido]** _(inserir captura)_
-> **[Figura 7 – Ecrã de definições]** _(inserir captura)_
+![Figura 4](capturas/04-menu.png)
+
+*Figura 4 – Menu inicial.*
+![Figura 5](capturas/05-lista-tarefas.png)
+
+*Figura 5 – Lista de tarefas.*
+![Figura 6](capturas/06-detalhe-tarefa-3.png)
+
+*Figura 6 – Detalhe da tarefa com o ID recebido (3).*
+![Figura 7](capturas/07-definicoes.png)
+
+*Figura 7 – Ecrã de definições.*
 
 ### 2.4. Exercício 3 – Aplicação de Notas com MVVM
 
@@ -140,7 +152,9 @@ O fluxo de dados é **unidirecional**: o utilizador escreve → a View chama `vi
 
 Como o `ViewModel` sobrevive a mudanças de configuração (por exemplo, rodar o ecrã), o texto e as notas não se perdem.
 
-> **[Figura 8 – Ecrã de notas com notas adicionadas]** _(inserir captura)_
+![Figura 8](capturas/08-notas.png)
+
+*Figura 8 – Ecrã de notas depois de adicionar três notas e apagar uma.*
 
 ### 2.5. Testes unitários
 
